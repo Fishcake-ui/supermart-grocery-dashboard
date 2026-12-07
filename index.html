@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supermart Grocery Sales Dashboard | Abdulazeem Shaikh</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pp.css">
+<style>html,body{margin:0;background:#F4F1EA}</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script src="dash-shim.js"></script>
+</head>
+<body>
+<div id="dash-root">
+<div class="pp db" id="dash"><div class="pp-wrap">
+<header class="db-head" id="head">
+  <div><div class="db-tag">Supermart · Retail analytics</div><h1>Supermart Grocery Sales Dashboard</h1></div>
+  <div class="db-by">Prepared by <b>Abdulazeem Shaikh</b></div>
+</header>
+<p class="db-lede" id="lede"><b data-draw="kv" data-source="overview" data-field="orders" data-row="0" data-fmt="int">—</b> orders from 2015 to 2018 earned <b data-draw="kv" data-source="overview" data-field="sales" data-row="0" data-fmt="inr">—</b> in sales and <b data-draw="kv" data-source="overview" data-field="profit" data-row="0" data-fmt="inr">—</b> in profit. Sales grow <b data-draw="kv" data-source="cagr_all" data-fmt="pct">—</b> a year and peak every autumn, while discounts show no link to profit.</p>
+
+<div class="pp-controls" id="controls">
+  <label>Year<select data-param="year" aria-label="Year"><option value="">All years</option><option value="2015">2015</option><option value="2016">2016</option><option value="2017">2017</option><option value="2018">2018</option></select></label>
+  <label>Category<select data-param="category" aria-label="Category"><option value="">All categories</option><option value="Bakery">Bakery</option><option value="Beverages">Beverages</option><option value="Eggs, Meat &amp; Fish">Eggs, Meat &amp; Fish</option><option value="Food Grains">Food Grains</option><option value="Fruits &amp; Veggies">Fruits &amp; Veggies</option><option value="Oil &amp; Masala">Oil &amp; Masala</option><option value="Snacks">Snacks</option></select></label>
+  <label>Region<select data-param="region" aria-label="Region"><option value="">All regions</option><option value="Central">Central</option><option value="East">East</option><option value="South">South</option><option value="West">West</option><option value="North">North (1 order)</option></select></label>
+  <button class="pp-btn" type="button" data-reset="1">Reset</button>
+  <span class="pp-scope" data-draw="scope"></span>
+</div>
+<div class="pp-toc" id="toc"><button type="button" data-goto="s1">1 Overall performance</button><button type="button" data-goto="s2">2 Products</button><button type="button" data-goto="s3">3 Profit and discount</button><button type="button" data-goto="s4">4 Geography</button><button type="button" data-goto="notes">Methods and data notes</button></div>
+
+<div class="db-kpis" id="kpis">
+  <div class="db-kpi"><span class="l">Total sales</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="sales" data-row="0" data-fmt="inr">—</span></div>
+  <div class="db-kpi g"><span class="l">Total profit</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="profit" data-row="0" data-fmt="inr">—</span></div>
+  <div class="db-kpi g"><span class="l">Profit margin</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="margin_pct" data-row="0" data-fmt="pct">—</span><span class="s">Profit ÷ sales</span></div>
+  <div class="db-kpi"><span class="l">Orders</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="orders" data-row="0" data-fmt="int">—</span></div>
+  <div class="db-kpi"><span class="l">Average order</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="aov" data-row="0" data-fmt="inr">—</span></div>
+  <div class="db-kpi t"><span class="l">Average discount</span><span class="v dash-skeleton" data-draw="kv" data-source="kpi" data-field="avg_disc_pct" data-row="0" data-fmt="pct">—</span></div>
+  <div class="db-kpi o"><span class="l">Yearly growth (CAGR)</span><span class="v" data-draw="kv" data-source="cagr" data-fmt="pct">—</span><span class="s">First to last year in view</span></div>
+</div>
+
+<section class="db-sec" id="s1">
+  <div class="db-sec-h"><span class="db-num">1</span><h2>Overall sales performance</h2></div>
+  <p class="db-q">Business question: <i>How is the overall grocery business performing?</i></p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>Sales by year</h3><p class="db-sub">Growth on the prior year in brackets. Follows Category and Region.</p><div class="pp-chart" data-draw="ch_annual"></div></div>
+    <div class="db-card"><h3>Monthly sales trend</h3><p class="db-sub">Dashed line is the fitted linear trend. Point at a month for detail.</p><div class="pp-chart" data-draw="ch_monthly"></div></div>
+    <div class="db-card"><h3>Seasonality index</h3><p class="db-sub">Each calendar month against an average month (100). Peaks of 120+ in terracotta, troughs under 80 in grey.</p><div class="pp-chart" data-draw="ch_season"></div></div>
+    <div class="db-card"><h3>Share of sales by category</h3><p class="db-sub">Concentration in view: HHI <b data-draw="kv" data-source="hhi_cat" data-fmt="int">—</b> (under 1,500 = unconcentrated; 7 equal categories = 1,429).</p><div class="pp-chart short" data-draw="ch_cat"></div></div>
+    <div class="db-card"><h3>Sales by region</h3><p class="db-sub">North (grey) holds a single order.</p><div class="pp-chart short" data-draw="ch_region"></div></div>
+  </div>
+  <div class="db-insight"><p>The business is growing steadily without changing its mix. Sales rose every year, compounding at <b data-draw="kv" data-source="cagr_all" data-fmt="pct">—</b> from 2015 to 2018. Demand is strongly seasonal: November runs at <b data-draw="kv" data-source="season" data-field="index" data-where="month=Nov" data-fmt="int">—</b> on the index and February at <b data-draw="kv" data-source="season" data-field="index" data-where="month=Feb" data-fmt="int">—</b>. No category or region dominates: Eggs, Meat &amp; Fish is the largest category with about one-seventh of sales, and West leads the regions.</p>
+  <div class="db-ev"><span>Upward trend p <b data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=Monthly trend slope (Rs per month)" data-fmt="pval">—</b></span><span>Category HHI <b data-draw="kv" data-source="stats" data-field="value" data-where="statistic=HHI, category sales (0 to 10,000)" data-fmt="int">—</b></span><span>Same category mix in every region, p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=Chi-square (Cramer's V)" data-fmt="pval">—</b></span></div></div>
+</section>
+
+<section class="db-sec" id="s2">
+  <div class="db-sec-h"><span class="db-num">2</span><h2>Product performance</h2></div>
+  <p class="db-q">Business question: <i>Which products and categories are driving sales and profit?</i> Sub-category is the product level, as the file has no product names.</p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>Sales by sub-category</h3><p class="db-sub">Coloured by portfolio quadrant: navy Stars, terracotta Volume traps, green Margin gems, grey Watch list.</p><div class="pp-chart tall" data-draw="ch_subcat"></div></div>
+    <div class="db-card"><h3>Product portfolio matrix</h3><p class="db-sub">Sub-categories by sales and margin, split at the medians in view. Volume traps sell well but earn below-median margin.</p><div class="pp-chart tall" data-draw="ch_quad_sub"></div></div>
+  </div>
+  <div class="db-card" style="margin-top:18px"><h3>High sales, comparatively low profit</h3><p class="db-sub">Sub-categories in the Volume traps quadrant, for the filters in view.</p>
+    <div class="pp-tw"><table aria-label="Volume trap sub-categories"><thead><tr><th>Sub-category</th><th>Category</th><th class="n">Sales</th><th class="n">Margin</th><th class="n">Profit</th></tr></thead><tbody data-draw="tb_traps"></tbody></table></div></div>
+  <div class="db-insight"><p>Eggs, Meat &amp; Fish is the largest category, but the two biggest single lines are Health Drinks and Soft Drinks, both in Beverages. The volume traps are worth watching, but category margins differ by only about one percentage point and the gap is not statistically real, so they are not a pricing problem yet.</p>
+  <div class="db-ev"><span>Margin differs by category? p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=Kruskal-Wallis H&amp;test=H3 Margin differs by category" data-fmt="pval">—</b> (no)</span></div></div>
+</section>
+
+<section class="db-sec" id="s3">
+  <div class="db-sec-h"><span class="db-num">3</span><h2>Profit and discount</h2></div>
+  <p class="db-q">Business question: <i>How are discounts and profit related to business performance?</i></p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>Profit by category</h3><p class="db-sub">Profit and margin, highest profit first.</p><div class="pp-chart short" data-draw="ch_catprofit"></div></div>
+    <div class="db-card"><h3>Profit by region</h3><p class="db-sub">Profit and margin, highest profit first.</p><div class="pp-chart short" data-draw="ch_regprofit"></div></div>
+    <div class="db-card"><h3>Discount vs profit margin</h3><p class="db-sub">Orders by discount given and margin earned; darker = more orders. If discounts cut profit, the dark band would slope down. Correlation in view: r = <b data-draw="kv" data-source="disc_r" data-fmt="dec3">—</b>.</p><div class="pp-chart tall" data-draw="ch_heat"></div></div>
+    <div class="db-card"><h3>Margin by discount band</h3><p class="db-sub">For the filters in view.</p>
+      <div class="pp-tw"><table aria-label="Discount bands"><thead><tr><th>Discount</th><th class="n">Orders</th><th class="n">Sales</th><th class="n">Margin</th><th class="n">Avg profit / order</th></tr></thead><tbody data-draw="tb_bands"></tbody></table></div>
+      <h3 style="margin-top:14px">Statistical evidence <span style="font-weight:400;color:#7A7568;font-size:12px">(all 9,994 orders)</span></h3>
+      <div class="db-tests">
+        <div class="db-test"><span class="h">Correlation, discount vs profit</span><span class="v" data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Pearson r" data-fmt="dec3">—</span><span class="r">0 = no link at all</span></div>
+        <div class="db-test"><span class="h">Equivalence test (|r| under 0.1)</span><span class="v" data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=max one-sided p" data-fmt="pval">—</span><span class="r">p under 0.05: effect is practically zero</span></div>
+        <div class="db-test"><span class="h">Discount effect after sales</span><span class="v" data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=Discount coefficient (profit per 1.0 discount)" data-fmt="pval">—</span><span class="r">Regression p value: not significant</span></div>
+        <div class="db-test"><span class="h">Profit explained by sales (R²)</span><span class="v" data-draw="kv" data-source="stats" data-field="value" data-where="statistic=R squared" data-fmt="dec3">—</span><span class="r">Bigger orders earn more profit</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="db-insight"><p>Discount does not move profit. Every discount band earns about the same margin, the correlation is zero, and the equivalence test rules out even a small effect. Profit follows order size instead. Snacks and West earn the most profit, but margins are near 25% in every category and region, so the ranking reflects volume, not efficiency.</p>
+  <div class="db-ev"><span>Margin differs by region? p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=Kruskal-Wallis H&amp;test=H5 Margin differs by region" data-fmt="pval">—</b> (no)</span></div></div>
+</section>
+
+<section class="db-sec" id="s4">
+  <div class="db-sec-h"><span class="db-num">4</span><h2>Geographic performance</h2></div>
+  <p class="db-q">Business question: <i>Which locations are contributing most to the business?</i> All orders are in Tamil Nadu, so locations are compared by city.</p>
+  <div class="pp-grid pp-two">
+    <div class="db-card"><h3>Sales by city</h3><p class="db-sub">Sales and margin, coloured by quadrant.</p><div class="pp-chart tall" data-draw="ch_city"></div></div>
+    <div class="db-card"><h3>City performance matrix</h3><p class="db-sub">Cities by sales and margin, split at the medians in view.</p><div class="pp-chart tall" data-draw="ch_quad_city"></div></div>
+    <div class="db-card"><h3>How evenly sales are spread</h3><p class="db-sub">Lorenz curve: the closer to the diagonal, the more equal the cities. Gini in view: <b data-draw="kv" data-source="city_gini" data-fmt="dec3">—</b> (0 = equal).</p><div class="pp-chart" data-draw="ch_lorenz"></div></div>
+    <div class="db-card"><h3>High sales, comparatively low profit</h3><p class="db-sub">Cities in the Volume traps quadrant, for the filters in view.</p>
+      <div class="pp-tw"><table aria-label="Volume trap cities"><thead><tr><th>City</th><th class="n">Sales</th><th class="n">Margin</th><th class="n">Profit</th></tr></thead><tbody data-draw="tb_citytraps"></tbody></table></div>
+      <p class="pp-cap">City margins in view range from <b data-draw="kv" data-source="margin_spread" data-field="min_margin" data-row="0" data-fmt="pct">—</b> to <b data-draw="kv" data-source="margin_spread" data-field="max_margin" data-row="0" data-fmt="pct">—</b>, a spread of <b data-draw="kv" data-source="margin_spread" data-field="spread_pts" data-row="0" data-fmt="dec2">—</b> points.</p>
+    </div>
+  </div>
+  <div class="db-insight"><p>Kanyakumari sells the most, but only narrowly: all 24 cities sell almost equal amounts. On the full sample Kanyakumari, Salem, Tenkasi and Coimbatore are the volume-trap cities, yet city margin differences are within chance. There is no weak city dragging the business down, so the location plan should grow volume everywhere.</p>
+  <div class="db-ev"><span>City Gini <b data-draw="kv" data-source="stats" data-field="value" data-where="statistic=Gini, city sales (0 equal, 1 one city)" data-fmt="dec3">—</b></span><span>Margin differs by city? p = <b data-draw="kv" data-source="stats" data-field="p_value" data-where="statistic=Kruskal-Wallis H&amp;test=H4 Margin differs by city" data-fmt="pval">—</b> (no)</span></div></div>
+</section>
+
+<section class="db-sec" id="notes">
+  <details><summary>Methods and data notes</summary>
+    <ul class="pp-list">
+      <li><b>Dates.</b> 4,042 dates (NN-NN-YYYY, both parts 12 or below) could be read either way. Read month-first, their month pattern matches the 5,952 unambiguous dates more than twice as closely (distance 0.144 vs 0.308), so all dates are read month-first.</li>
+      <li><b>Region.</b> <span data-draw="kv" data-source="profile" data-field="cities_multi_region" data-row="0" data-fmt="int">—</span> of <span data-draw="kv" data-source="profile" data-field="cities" data-row="0" data-fmt="int">—</span> cities appear under more than one region, and North holds <span data-draw="kv" data-source="profile" data-field="north_rows" data-row="0" data-fmt="int">—</span> order, so region is a sales-territory label and North is left out of the regional tests.</li>
+      <li><b>Profit.</b> No order makes a loss (lowest profit <span data-draw="kv" data-source="profile" data-field="min_profit" data-row="0" data-fmt="inr">—</span>) and margin does not move with discount. Confirm how profit was calculated before changing discount policy.</li>
+      <li><b>Portfolio and city matrices</b> split at the median sales and median margin of what is in view.</li>
+      <li><b>Tests</b> (significance level 0.05, full sample): Pearson and Spearman correlation; two one-sided tests (TOST) for equivalence with bounds of r = ±0.1; multiple regression Profit = Sales + Discount; Kruskal-Wallis for margin by category, city and region; chi-square for category mix by region. Concentration: Herfindahl-Hirschman Index and Gini coefficient.</li>
+    </ul>
+    <div class="pp-tw"><table aria-label="All hypothesis tests"><thead><tr><th>Test</th><th>Statistic</th><th class="n">Value</th><th class="n">95% CI</th><th class="n">p</th><th>Result</th></tr></thead><tbody data-draw="tb_tests"></tbody></table></div>
+  </details>
+</section>
+<div class="pp-foot"><span>Data: Supermart Grocery Sales, Retail Analytics Dataset (9,994 orders, 2015–2018). Statistics computed by analysis/stats.py.</span><span>Prepared by Abdulazeem Shaikh</span></div>
+</div></div>
+</div>
+<script src="pp-core.js"></script>
+<script src="pp-draw.js"></script>
+</body>
+</html>
