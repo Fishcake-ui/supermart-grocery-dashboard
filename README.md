@@ -1,8 +1,11 @@
 # Supermart Grocery Sales Dashboard
 
-An interactive dashboard for Supermart's grocery sales data (9,994 orders, Tamil Nadu, 2015 to 2018). It answers the four management questions in the project brief, on sales, products, profit and discount, and geography, and backs each answer with statistical tests rather than charts alone.
+> Part of the portfolio of **Abdulazeem Shaikh** · [Portfolio & CV](https://lscmdigital.org/about/) · [LSCM Digital](https://lscmdigital.org) · [All projects](https://github.com/Fishcake-ui)
 
-**Prepared by Abdulazeem Shaikh**, BBA Logistics and Supply Chain Management, Symbiosis Skills and Professional University, Pune.
+**Stack:** HTML, CSS, JavaScript, D3 v7 · Python (pandas, NumPy, SciPy)  
+**Methods:** growth and seasonality analysis, equivalence testing (TOST), Kruskal-Wallis, HHI concentration, Lorenz curve and Gini
+
+An interactive dashboard for Supermart's grocery sales data (9,994 orders, Tamil Nadu, 2015 to 2018). It answers the four management questions in the project brief, on sales, products, profit and discount, and geography, and backs each answer with statistical tests rather than charts alone.
 
 ## Key findings
 
@@ -60,3 +63,13 @@ pip install pandas numpy scipy
 python analysis/stats.py "data/Supermart_Grocery_Sales_Retail_Analytics_Dataset.csv" outputs
 mv outputs/supermart_clean.csv data/
 ```
+
+## About the author
+
+**Abdulazeem Shaikh**, Logistics Systems Developer and Student Researcher. BBA Logistics and Supply Chain Management, Symbiosis Skills and Professional University, Pune (2025 to 2028). Founder of [LSCM Digital](https://lscmdigital.org). Lean Six Sigma Master Black Belt.
+
+- Portfolio and CV: [lscmdigital.org/about](https://lscmdigital.org/about/)
+- LinkedIn: [abdulazeem-shaikh](https://www.linkedin.com/in/abdulazeem-shaikh)
+- Email: abdulazeem.shaikh@lscmdigital.org
+
+Built in December 2026 for a Sapphire IQ Business Analytics internship project brief.
